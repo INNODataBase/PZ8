@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Async Django 4.1 - Демо</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .card { border: 1px solid #ddd; padding: 15px; margin: 15px 0; border-radius: 5px; }
+        .async { background: #e8f5e9; border-left: 4px solid #4CAF50; }
+        .warning { background: #fff3e0; border-left: 4px solid #FF9800; }
+        .endpoint { padding: 5px 10px; background: #2196F3; color: white; border-radius: 3px; display: inline-block; margin: 2px; }
+    </style>
+</head>
+<body>
+    <h1> Асинхронные возможности Django 4.1</h1>
+    <p>По книге В. Дронова "Django 4"</p>
+    
+    <div class="card async">
+        <h2> Текущие данные</h2>
+        <p><strong>{{ async_message }}</strong></p>
+        <p>Время загрузки: {{ timestamp }}</p>
+        <p>Всего комментариев: {{ comments_count }}</p>
+    </div>
+    
+    <div class="card">
+        <h2> Последние объявления</h2>
+        <ul>
+            {% for bb in bbs %}
+                <li>
+                    <strong>{{ bb.title }}</strong> - {{ bb.price }} руб.
+                    {% if bb.rubric %}({{ bb.rubric.name }}){% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+    <div class="card warning">
+        <h2> Async Endpoints (JSON API)</h2>
+        <p>Все endpoints соответствуют главам книги Дронова:</p>
+        
+        <div class="endpoint"><a href="/bboard/api/async/hello/">/async/hello/</a></div>
+        <div class="endpoint"><a href="/bboard/api/async/bbs/">/async/bbs/</a></div>
+        <div class="endpoint"><a href="/bboard/api/async/stats/">/async/stats/</a></div>
+        <div class="endpoint"><a href="/bboard/api/async/validate/">/async/validate/</a></div>
+        <div class="endpoint"><a href="/bboard/api/async/middleware/">/async/middleware/</a></div>
+        <div class="endpoint"><a href="/bboard/api/async/cache/">/async/cache/</a></div>
+        
+        <p style="margin-top: 10px;">
+            <small>Главы: 6.10, 7.11, 9.11, 10.9, 22.1.3.3, 26.1.3.3</small>
+        </p>
+    </div>
+    
+    <div class="card">
+        <h2> Тестирование async</h2>
+        <button onclick="testAsyncEndpoints()">Запустить тест всех endpoints</button>
+        <div id="testResults" style="margin-top: 10px;"></div>
+    </div>
+    
+    <script>
+        async function testAsyncEndpoints() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<p> Тестируем async endpoints...</p>';
+            
+            const endpoints = [
+                { name: 'Hello', url: '/bboard/api/async/hello/' },
+                { name: 'Объявления', url: '/bboard/api/async/bbs/' },
+                { name: 'Статистика', url: '/bboard/api/async/stats/' },
+            ];
+            
+            let results = [];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const start = Date.now();
+                    const response = await fetch(endpoint.url);
+                    const data = await response.json();
+                    const time = Date.now() - start;
+                    
+                    results.push(` ${endpoint.name}: ${time}мс`);
+                } catch (error) {
+                    results.push(` ${endpoint.name}: ${error}`);
+                }
+            }
+            
+            resultsDiv.innerHTML = '<h3>Результаты:</h3>' + 
+                results.map(r => `<p>${r}</p>`).join('');
+        }
+    </script>
+</body>
+</html>
